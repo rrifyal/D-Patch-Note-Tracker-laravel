@@ -1,58 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Patch Note Tracker
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Game Update Log** — aplikasi web untuk mencatat, menelusuri, dan menganalisis
+**patch note game**. Dibangun dengan **Laravel 13 + Blade**, database
+**SQLite**, dan grafik **Chart.js** (via CDN) tanpa proses build npm.
 
-## About Laravel
+Ini adalah versi cadangan (Laravel) dari project yang sama dengan versi
+React/Vercel/Supabase. Dataset, teks UI, dan token desainnya identik; yang
+berbeda hanya cara menjalankannya.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Auth** — register, login, logout (Laravel Breeze). Semua halaman wajib login.
+- **Dashboard** — statistik total game / patch note / perubahan beserta rincian
+  per kategori, 5 patch note terbaru, aksi cepat (tambah game / patch note),
+  tabel game dengan jumlah patch note dan aksi CRUD, serta 4 kartu informasi
+  **"Fitur akan datang"** (tanpa tombol atau tautan).
+- **CRUD Game** — daftar dengan pencarian dan pagination, halaman detail,
+  tambah, edit, hapus dengan dialog konfirmasi (cascade ke patch note).
+- **CRUD Patch Note** — game, versi, judul, tanggal rilis, ringkasan, isi,
+  beserta **perubahan bertingkat** (`buff`, `nerf`, `fix`, `fitur_baru` dengan
+  target dan deskripsi). Filter per game & kategori, pencarian, halaman detail
+  per kelompok kategori. Saat edit, perubahan disinkronkan (id lama diperbarui,
+  baris baru ditambah, baris yang dihapus dari form ikut terhapus).
+- **Analytics** — 4 grafik Chart.js dari data database: donat komposisi
+  kategori, batang patch note per game, batang bertumpuk kategori per game,
+  dan garis aktivitas per bulan. Semua murni agregasi data, **bukan** machine
+  learning.
+- **Mode terang & gelap** — toggle manual, default mengikuti sistem,
+  tersimpan di `localStorage` (`pnt-theme`). Warna grafik ikut berganti karena
+  dibaca dari CSS variables.
+- **Akun demo** (khusus UAS) — kotak "Akun demo" + tombol "Isi Akun Demo" di
+  halaman login, hanya tampil bila `APP_SHOW_DEMO=true`.
+- **Profile** — lihat email & tanggal bergabung, ubah nama tampilan, logout.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tech Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Lapisan | Teknologi |
+| --- | --- |
+| Framework | Laravel 13 |
+| Tampilan | Blade, CSS murni (`public/css/app.css`), JS murni (`public/js/app.js`) |
+| Auth | Laravel Breeze (Blade) |
+| Database | SQLite |
+| Grafik | Chart.js 4 via CDN |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Tanpa Vite/Tailwind/npm build, tanpa Supabase/Vercel/Gemini, tanpa fitur AI/ML.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Cara Menjalankan
+
+Prasyarat: PHP 8.3+ (dengan ekstensi `pdo_sqlite`), Composer.
 
 ```bash
-composer require laravel/boost --dev
+composer install
 
-php artisan boost:install
+copy .env.example .env        # Windows
+# cp .env.example .env        # Linux/macOS
+
+php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://127.0.0.1:8000`.
 
-## Contributing
+Atau gunakan skrip bawaan setelah `.env` ada:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer run setup   # install, key, migrate --seed
+composer run dev     # php artisan serve
+```
 
-## Code of Conduct
+### Akun demo
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Akun demo dibuat oleh seeder dari nilai `DEMO_EMAIL` dan `DEMO_PASSWORD`
+di `.env` Anda sendiri (tidak pernah ditulis di repo, kode, atau README ini).
+Untuk menampilkan kotak "Akun demo" di halaman login set `APP_SHOW_DEMO=true`.
 
-## Security Vulnerabilities
+Untuk membuat ulang akun demo setelah mengubah `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan db:seed --class=DemoUserSeeder
+```
 
-## License
+Setelah masa UAS, set `APP_SHOW_DEMO=false` dan kosongkan `DEMO_*`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Struktur Project
+
+```
+app/
+├─ Http/Controllers/          Auth, Dashboard, Game, PatchNote, Analytics, Profile
+├─ Http/Requests/             Validasi form (login, game, patch note, profil)
+└─ Models/                    User, Game, PatchNote, GameChange
+config/demo.php               Pengaturan akun demo dari .env
+database/
+├─ migrations/                users bawaan + games, patch_notes, game_changes
+├─ seeders/                   GameSeeder (3/7/25), DemoUserSeeder
+└─ database.sqlite            (gitignored)
+public/
+├─ css/app.css                Token warna light/dark + seluruh gaya
+├─ js/app.js                  Tema, drawer, dialog hapus, baris perubahan, toast
+└─ js/analytics.js            Grafik Chart.js
+resources/views/
+├─ layouts/                   app, auth (split), error
+├─ partials/                  flash, confirm-dialog, pagination
+├─ auth/                      login, register
+├─ games/                     index, show, create, edit, _form
+├─ patch-notes/               index, show, create, edit, _form, _change-row
+├─ profile/edit.blade.php
+├─ dashboard.blade.php
+├─ analytics.blade.php
+└─ errors/                    404, 403, 419, 500
+routes/web.php                Semua rute (auth + resource games/patch-notes)
+tests/Feature/AppFlowTest.php  Tes alur utama
+```
+
+---
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Hasil terakhir: **12 tes lulus, 74 assertion** (redirect tamu, halaman
+terproteksi, kotak akun demo on/off, login/logout, dashboard, CRUD game +
+validasi, CRUD patch note dengan sinkronisasi perubahan, filter & search,
+analytics, update profil).
+
+---
+
+## Roadmap
+
+Fitur yang ditunda (ditampilkan sebagai kartu informasi "Fitur akan datang"
+di Dashboard, tanpa tombol atau halaman palsu):
+
+1. **Klasifikasi kategori otomatis** — menentukan kategori perubahan dari teks
+   deskripsi secara otomatis.
+2. **Prediksi tren update** — memperkirakan jadwal patch berikutnya dari
+   riwayat update.
+3. **Ringkasan patch note otomatis** — merangkum patch note panjang menjadi
+   poin-poin singkat.
+4. **Rekomendasi patch terkait** — menampilkan patch note relevan lain.
+5. Reset password & verifikasi email (controller Breeze sudah disederhanakan
+   pada versi ini).
+6. Upload/penyimpanan gambar cover (saat ini cover memakai URL).
+
+> Aplikasi ini **tidak** memakai machine learning atau model prediksi. Semua
+> angka di Dashboard dan Analytics dihitung langsung dari database.

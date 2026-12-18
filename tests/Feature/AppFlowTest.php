@@ -1,0 +1,215 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Game;
+use App\Models\GameChange;
+use App\Models\PatchNote;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AppFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function game(array $attributes = []): Game
+    {
+        return Game::create(array_merge([
+            'name' => 'Game Uji',
+            'genre' => 'Testing',
+            'developer' => 'QA',
+            'description' => 'Game untuk uji otomatis.',
+        ], $attributes));
+    }
+
+    private function patchNote(Game $game, array $attributes = []): PatchNote
+    {
+        return $game->patchNotes()->create(array_merge([
+            'version' => '1.0.0',
+            'title' => 'Patch Uji',
+            'release_date' => '2026-12-01',
+            'summary' => 'Ringkasan uji.',
+            'content' => 'Isi uji.',
+        ], $attributes));
+    }
+
+    public function test_guest_root_redirects_to_login(): void
+    {
+        $this->get('/')->assertRedirect('/login');
+    }
+
+    public function test_guest_cannot_access_protected_pages(): void
+    {
+        foreach (['/dashboard', '/games', '/patch-notes', '/analytics', '/profile'] as $path) {
+            $this->get($path)->assertRedirect('/login');
+        }
+    }
+
+    public function test_login_page_shows_demo_box_only_when_enabled(): void
+    {
+        config(['demo.enabled' => false]);
+        $this->get('/login')->assertOk()->assertDontSee('Isi Akun Demo');
+
+        config(['demo.enabled' => true, 'demo.email' => 'demo@contoh.test', 'demo.password' => 'rahasia']);
+        $this->get('/login')->assertOk()->assertSee('Akun demo')->assertSee('Isi Akun Demo');
+    }
+
+    public function test_user_can_login_and_logout(): void
+    {
+        $user = User::factory()->create(['password' => 'password']);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_dashboard_renders_real_data_and_upcoming_cards(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->game();
+        $note = $this->patchNote($game);
+        $note->changes()->create(['category' => 'buff', 'title' => 'Hero', 'description' => 'Buff uji.']);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk()
+            ->assertSee('Total Game')
+            ->assertSee('Patch Note Terbaru')
+            ->assertSee('Aksi Cepat')
+            ->assertSee('Daftar Game')
+            ->assertSee('Fitur akan datang')
+            ->assertSee('Akan datang');
+
+        $this->assertSame(4, substr_count($response->getContent(), 'class="upcoming-card"'));
+    }
+
+    public function test_game_crud(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/games')->assertOk();
+
+        $this->actingAs($user)
+            ->post('/games', ['name' => 'Game Baru'])
+            ->assertRedirect();
+
+        $game = Game::where('name', 'Game Baru')->firstOrFail();
+
+        $this->actingAs($user)->get("/games/{$game->id}")->assertOk()->assertSee('Game Baru');
+
+        $this->actingAs($user)
+            ->put("/games/{$game->id}", ['name' => 'Game Baru (edit)'])
+            ->assertRedirect("/games/{$game->id}");
+
+        $this->assertSame('Game Baru (edit)', $game->fresh()->name);
+
+        $this->actingAs($user)->delete("/games/{$game->id}")->assertRedirect('/games');
+        $this->assertDatabaseMissing('games', ['id' => $game->id]);
+    }
+
+    public function test_game_validation(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/games', ['name' => ''])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_patch_note_crud_with_nested_changes(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->game();
+
+        $this->actingAs($user)->post('/patch-notes', [
+            'game_id' => $game->id,
+            'version' => '2.0.0',
+            'title' => 'Patch Besar',
+            'release_date' => '2026-12-10',
+            'summary' => 'Ringkasan.',
+            'changes' => [
+                ['category' => 'buff', 'title' => 'Hero A', 'description' => 'Buff A.'],
+                ['category' => 'nerf', 'title' => 'Hero B', 'description' => 'Nerf B.'],
+            ],
+        ])->assertRedirect();
+
+        $note = PatchNote::where('version', '2.0.0')->firstOrFail();
+        $this->assertSame(2, $note->changes()->count());
+
+        $keep = $note->changes()->where('category', 'buff')->firstOrFail();
+
+        $this->actingAs($user)->put("/patch-notes/{$note->id}", [
+            'game_id' => $game->id,
+            'version' => '2.0.0',
+            'title' => 'Patch Besar (edit)',
+            'release_date' => '2026-12-10',
+            'changes' => [
+                ['id' => $keep->id, 'category' => 'fix', 'title' => 'Hero A', 'description' => 'Fix A (diedit).'],
+                ['category' => 'fitur_baru', 'title' => 'Fitur C', 'description' => 'Fitur C baru.'],
+            ],
+        ])->assertRedirect("/patch-notes/{$note->id}");
+
+        $note->refresh();
+        $this->assertSame('Patch Besar (edit)', $note->title);
+        $this->assertSame(2, $note->changes()->count());
+        $this->assertDatabaseHas('game_changes', ['id' => $keep->id, 'category' => 'fix', 'description' => 'Fix A (diedit).']);
+        $this->assertDatabaseMissing('game_changes', ['description' => 'Nerf B.']);
+
+        $this->actingAs($user)->delete("/patch-notes/{$note->id}")->assertRedirect('/patch-notes');
+        $this->assertDatabaseCount('game_changes', 0);
+    }
+
+    public function test_patch_note_filters_and_search(): void
+    {
+        $user = User::factory()->create();
+        $gameA = $this->game(['name' => 'Alpha']);
+        $gameB = $this->game(['name' => 'Beta']);
+        $noteA = $this->patchNote($gameA, ['title' => 'Temuan Alpha']);
+        $noteA->changes()->create(['category' => 'buff', 'description' => 'Buff A.']);
+        $this->patchNote($gameB, ['title' => 'Temuan Beta']);
+
+        $this->actingAs($user)
+            ->get('/patch-notes?game_id='.$gameA->id)
+            ->assertOk()->assertSee('Temuan Alpha')->assertDontSee('Temuan Beta');
+
+        $this->actingAs($user)
+            ->get('/patch-notes?category=nerf')
+            ->assertOk()->assertDontSee('Temuan Alpha');
+
+        $this->actingAs($user)
+            ->get('/patch-notes?search=Alpha')
+            ->assertOk()->assertSee('Temuan Alpha')->assertDontSee('Temuan Beta');
+    }
+
+    public function test_analytics_page_renders_chart_data(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->game();
+        $note = $this->patchNote($game);
+        $note->changes()->create(['category' => 'nerf', 'description' => 'Nerf uji.']);
+
+        $this->actingAs($user)
+            ->get('/analytics')
+            ->assertOk()
+            ->assertSee('Perubahan per Kategori')
+            ->assertSee('PNT_ANALYTICS')
+            ->assertDontSee('machine learning', false);
+    }
+
+    public function test_profile_can_be_updated(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/profile')->assertOk()->assertSee($user->email);
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Nama Baru'])
+            ->assertRedirect('/profile');
+
+        $this->assertSame('Nama Baru', $user->fresh()->name);
+    }
+}

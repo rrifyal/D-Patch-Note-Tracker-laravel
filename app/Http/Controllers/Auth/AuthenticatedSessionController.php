@@ -12,15 +12,23 @@ use Illuminate\View\View;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Tampilkan halaman login.
      */
     public function create(): View
     {
-        return view('auth.login');
+        $showDemo = (bool) config('demo.enabled')
+            && trim((string) config('demo.email')) !== ''
+            && (string) config('demo.password') !== '';
+
+        return view('auth.login', [
+            'showDemo' => $showDemo,
+            'demoEmail' => trim((string) config('demo.email')),
+            'demoPassword' => (string) config('demo.password'),
+        ]);
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Proses permintaan login.
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -28,11 +36,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended(route('dashboard', absolute: false))
+            ->with('success', 'Berhasil masuk. Selamat datang kembali!');
     }
 
     /**
-     * Destroy an authenticated session.
+     * Logout dan hancurkan sesi.
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -42,6 +51,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login')->with('success', 'Anda telah keluar.');
     }
 }

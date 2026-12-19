@@ -19,14 +19,16 @@
             <h1 class="page-title">{{ $patchNote->title }}</h1>
             <p class="page-subtitle">Dirilis <span class="mono">{{ $patchNote->release_date?->locale('id')->translatedFormat('d F Y') }}</span> · {{ $patchNote->changes->count() }} perubahan tercatat</p>
         </div>
-        <div class="page-actions">
-            <a href="{{ route('patch-notes.edit', $patchNote) }}" class="btn btn-secondary">Edit</a>
-            <form method="POST" action="{{ route('patch-notes.destroy', $patchNote) }}" data-confirm="Patch note &quot;{{ $patchNote->version }} — {{ $patchNote->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger">Hapus</button>
-            </form>
-        </div>
+        @auth
+            <div class="page-actions">
+                <a href="{{ route('patch-notes.edit', $patchNote) }}" class="btn btn-secondary">Edit</a>
+                <form method="POST" action="{{ route('patch-notes.destroy', $patchNote) }}" data-confirm="Patch note &quot;{{ $patchNote->version }} — {{ $patchNote->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Hapus</button>
+                </form>
+            </div>
+        @endauth
     </div>
 
     <div class="detail-grid">
@@ -104,13 +106,19 @@
                 <h2 class="section-title" id="changes-title">Perubahan</h2>
                 <p class="section-sub">Daftar perubahan pada patch ini, dikelompokkan berdasarkan kategori.</p>
             </div>
-            <a href="{{ route('patch-notes.edit', $patchNote) }}" class="btn btn-secondary btn-sm">Edit Perubahan</a>
+            @auth
+                <a href="{{ route('patch-notes.edit', $patchNote) }}" class="btn btn-secondary btn-sm">Edit Perubahan</a>
+            @endauth
         </div>
         <div class="card-body">
             @if (empty($groupedChanges))
                 <div class="empty-state">
                     <p class="empty-title">Belum ada perubahan</p>
-                    <p class="empty-text">Tambahkan perubahan buff, nerf, fix, atau fitur baru melalui tombol Edit Perubahan.</p>
+                    @auth
+                        <p class="empty-text">Tambahkan perubahan buff, nerf, fix, atau fitur baru melalui tombol Edit Perubahan.</p>
+                    @else
+                        <p class="empty-text">Belum ada perubahan yang tercatat pada patch note ini.</p>
+                    @endauth
                 </div>
             @else
                 @foreach ($groupedChanges as $category => $items)

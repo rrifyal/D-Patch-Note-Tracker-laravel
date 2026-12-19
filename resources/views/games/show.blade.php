@@ -13,15 +13,17 @@
             <h1 class="page-title">{{ $game->name }}</h1>
             <p class="page-subtitle">{{ collect([$game->genre, $game->developer])->filter()->implode(' · ') ?: 'Tanpa genre & developer' }}</p>
         </div>
-        <div class="page-actions">
-            <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-primary">Tambah Patch Note</a>
-            <a href="{{ route('games.edit', $game) }}" class="btn btn-secondary">Edit</a>
-            <form method="POST" action="{{ route('games.destroy', $game) }}" data-confirm="Game &quot;{{ $game->name }}&quot; beserta seluruh patch note dan perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger">Hapus</button>
-            </form>
-        </div>
+        @auth
+            <div class="page-actions">
+                <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-primary">Tambah Patch Note</a>
+                <a href="{{ route('games.edit', $game) }}" class="btn btn-secondary">Edit</a>
+                <form method="POST" action="{{ route('games.destroy', $game) }}" data-confirm="Game &quot;{{ $game->name }}&quot; beserta seluruh patch note dan perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Hapus</button>
+                </form>
+            </div>
+        @endauth
     </div>
 
     <div class="detail-grid">
@@ -89,14 +91,20 @@
                 <h2 class="section-title" id="history-title">Riwayat Patch Note</h2>
                 <p class="section-sub">Diurutkan dari tanggal rilis terbaru.</p>
             </div>
-            <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-secondary btn-sm">Tambah Patch Note</a>
+            @auth
+                <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-secondary btn-sm">Tambah Patch Note</a>
+            @endauth
         </div>
 
         @if ($game->patchNotes->isEmpty())
             <div class="empty-state">
                 <p class="empty-title">Belum ada patch note</p>
-                <p class="empty-text">Catat update pertama untuk game ini beserta perubahan buff, nerf, fix, atau fitur barunya.</p>
-                <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-primary btn-sm">Tambah Patch Note</a>
+                @auth
+                    <p class="empty-text">Catat update pertama untuk game ini beserta perubahan buff, nerf, fix, atau fitur barunya.</p>
+                    <a href="{{ route('patch-notes.create', ['game_id' => $game->id]) }}" class="btn btn-primary btn-sm">Tambah Patch Note</a>
+                @else
+                    <p class="empty-text">Belum ada patch note yang tercatat untuk game ini.</p>
+                @endauth
             </div>
         @else
             <div class="note-list">
@@ -123,12 +131,14 @@
                             </div>
                             <div class="note-actions">
                                 <a href="{{ route('patch-notes.show', $note) }}" class="btn btn-secondary btn-sm">Lihat</a>
-                                <a href="{{ route('patch-notes.edit', $note) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('patch-notes.destroy', $note) }}" data-confirm="Patch note &quot;{{ $note->version }} — {{ $note->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                </form>
+                                @auth
+                                    <a href="{{ route('patch-notes.edit', $note) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form method="POST" action="{{ route('patch-notes.destroy', $note) }}" data-confirm="Patch note &quot;{{ $note->version }} — {{ $note->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                @endauth
                             </div>
                         </div>
                     </article>

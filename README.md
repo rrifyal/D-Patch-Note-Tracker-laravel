@@ -15,7 +15,11 @@ lokal, serta ada tambahan game Counter-Strike 2 (lihat bagian Dataset).
 
 ## Fitur
 
-- **Auth** — register, login, logout (Laravel Breeze). Semua halaman wajib login.
+- **Auth & mode baca publik** — tamu (tanpa login) bisa membaca halaman
+  Patch Notes, Games, dan Analytics beserta detailnya; register, login, logout
+  (Laravel Breeze) untuk menjadi editor yang boleh menambah/mengubah/menghapus
+  data. Catatan jujur: pendaftaran masih terbuka, jadi siapa pun yang mendaftar
+  otomatis menjadi editor — cukup untuk demo, bukan untuk produksi.
 - **Dashboard** — statistik total game / patch note / perubahan beserta rincian
   per kategori, 5 patch note terbaru, aksi cepat (tambah game / patch note),
   tabel game dengan jumlah patch note dan aksi CRUD, serta 4 kartu informasi
@@ -146,7 +150,7 @@ resources/views/
 ├─ dashboard.blade.php
 ├─ analytics.blade.php
 └─ errors/                    404, 403, 419, 500
-routes/web.php                Semua rute (auth + resource games/patch-notes)
+routes/web.php                Semua rute (publik: baca games/patch-notes/analytics; auth: tulis data, dashboard, profile)
 tests/Feature/AppFlowTest.php  Tes alur utama
 ```
 
@@ -158,8 +162,11 @@ tests/Feature/AppFlowTest.php  Tes alur utama
 php artisan test
 ```
 
-Hasil terakhir: **15 tes lulus, 119 assertion** (redirect tamu, halaman
-terproteksi, dataset seeder 4 game / 9 patch note / 32 perubahan beserta
+Hasil terakhir: **19 tes lulus, 212 assertion** (tamu boleh membaca halaman
+publik tanpa tombol tulis, tamu dialihkan ke login saat membuka halaman tulis
+dan saat mencoba POST/PUT/PATCH/DELETE tanpa mengubah database, root `/` tamu
+→ daftar patch note dan root user login → dashboard, login kembali ke halaman
+yang diminta, dataset seeder 4 game / 9 patch note / 32 perubahan beserta
 file cover, kotak akun demo on/off, login/logout, dashboard, CRUD game +
 validasi, validasi cover lokal/URL, CRUD patch note dengan sinkronisasi
 perubahan, filter & search, analytics dengan Chart.js lokal tanpa CDN,

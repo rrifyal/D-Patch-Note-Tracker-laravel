@@ -162,8 +162,8 @@ tests/Feature/AppFlowTest.php  Tes alur utama
 php artisan test
 ```
 
-Hasil terakhir: **20 tes lulus, 240 assertion** (tamu boleh membaca halaman
-publik tanpa tombol tulis, form hapus, maupun dialog konfirmasi; editor tetap
+Hasil terakhir: **20 tes lulus, 256 assertion** (tamu boleh membaca halaman
+publik dengan subjudul netral tanpa tombol tulis, form hapus, maupun dialog konfirmasi; editor tetap
 melihat tombol tulis; tamu dialihkan ke login saat membuka halaman tulis
 dan saat mencoba POST/PUT/PATCH/DELETE tanpa mengubah database; root `/` tamu
 → daftar patch note dan root user login → dashboard, login kembali ke halaman

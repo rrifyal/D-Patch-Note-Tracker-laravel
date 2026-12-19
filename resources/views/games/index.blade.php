@@ -7,7 +7,11 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Games</h1>
-            <p class="page-subtitle">Kelola daftar game dan lihat riwayat patch note-nya.</p>
+            @auth
+                <p class="page-subtitle">Kelola daftar game dan lihat riwayat patch note-nya.</p>
+            @else
+                <p class="page-subtitle">Daftar game yang tersedia beserta riwayat patch note-nya.</p>
+            @endauth
         </div>
         @auth
             <div class="page-actions">

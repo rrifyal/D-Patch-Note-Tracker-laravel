@@ -31,8 +31,9 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **20 tes lulus, 240 assertion**: mode baca publik
-  (tamu 200 di daftar/detail games & patch notes dan analytics tanpa teks
+- `php artisan test` → **20 tes lulus, 256 assertion**: mode baca publik
+  (tamu 200 di daftar/detail games & patch notes dan analytics dengan subjudul
+  netral, tanpa teks
   tombol Tambah/Edit/Hapus, tanpa form `data-confirm`/dialog konfirmasi,
   tanpa data akun; editor tetap melihat tombol tulis; tamu dialihkan ke login
   untuk halaman tulis, dashboard, profile, dan semua POST/PUT/PATCH/DELETE

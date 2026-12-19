@@ -109,8 +109,13 @@ class AppFlowTest extends TestCase
                 ->assertDontSee('Hapus')
                 ->assertDontSee('data-confirm', false)
                 ->assertDontSee('id="confirm-dialog"', false)
+                ->assertDontSee('Kelola daftar game')
+                ->assertDontSee('Catat perubahan buff')
                 ->assertDontSee($user->email);
         }
+
+        $this->get('/games')->assertOk()->assertSee('Daftar game yang tersedia');
+        $this->get('/patch-notes')->assertOk()->assertSee('Patch note terbaru dari tiap game.');
     }
 
     public function test_editor_sees_write_actions_on_public_pages(): void
@@ -120,13 +125,13 @@ class AppFlowTest extends TestCase
         $note = $this->patchNote($game, ['title' => 'Patch Editor']);
 
         $this->actingAs($user)->get('/games')
-            ->assertOk()->assertSee('Tambah Game')->assertSee('Edit')->assertSee('Hapus');
+            ->assertOk()->assertSee('Kelola daftar game')->assertSee('Tambah Game')->assertSee('Edit')->assertSee('Hapus');
 
         $this->actingAs($user)->get("/games/{$game->id}")
             ->assertOk()->assertSee('Tambah Patch Note')->assertSee('Edit')->assertSee('Hapus');
 
         $this->actingAs($user)->get('/patch-notes')
-            ->assertOk()->assertSee('Tambah Patch Note')->assertSee('Edit')->assertSee('Hapus');
+            ->assertOk()->assertSee('Catat perubahan buff')->assertSee('Tambah Patch Note')->assertSee('Edit')->assertSee('Hapus');
 
         $this->actingAs($user)->get("/patch-notes/{$note->id}")
             ->assertOk()->assertSee('Edit Perubahan')->assertSee('Hapus');

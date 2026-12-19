@@ -13,7 +13,11 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Patch Notes</h1>
-            <p class="page-subtitle">Catat perubahan buff, nerf, fix, dan fitur baru untuk tiap game.</p>
+            @auth
+                <p class="page-subtitle">Catat perubahan buff, nerf, fix, dan fitur baru untuk tiap game.</p>
+            @else
+                <p class="page-subtitle">Patch note terbaru dari tiap game.</p>
+            @endauth
         </div>
         @auth
             <div class="page-actions">

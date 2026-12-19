@@ -91,6 +91,10 @@ halaman `/register` untuk membuat akun biasa.
 Untuk mengaktifkan akun demo di komputer Anda sendiri:
 
 1. Buka `.env`, isi `DEMO_EMAIL` dan `DEMO_PASSWORD` dengan pilihan Anda.
+   Bila nilai mengandung `#`, spasi, atau karakter khusus lain, bungkus
+   dengan tanda kutip ganda — misalnya `DEMO_PASSWORD="Rahasia#2026"` —
+   karena tanpa tanda kutip karakter setelah `#` dianggap komentar oleh
+   pembaca `.env`.
 2. Set `APP_SHOW_DEMO=true` agar kotak "Akun demo" + tombol "Isi Akun Demo"
    tampil di halaman login.
 3. Jalankan:

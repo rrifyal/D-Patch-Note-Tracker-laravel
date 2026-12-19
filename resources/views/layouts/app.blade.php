@@ -6,9 +6,7 @@
     <title>@yield('title', 'Dashboard') — Patch Note Tracker · Game Update Log</title>
     <meta name="description" content="Patch Note Tracker — Game Update Log. Catat, telusuri, dan analisis patch note game.">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <script>
         (function () {
             try {

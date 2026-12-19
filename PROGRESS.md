@@ -18,9 +18,9 @@ Terakhir diperbarui: 19 Desember 2026
 | **Fase 5** | Dashboard: statistik, patch note terbaru, aksi cepat, tabel game, 4 kartu "Fitur akan datang" | ✅ Selesai & teruji |
 | **Fase 6** | CRUD Game: list + search + pagination, detail, tambah, edit, hapus (konfirmasi) | ✅ Selesai & teruji |
 | **Fase 7** | CRUD Patch Note + perubahan bertingkat, filter game/kategori, search, detail | ✅ Selesai & teruji |
-| **Fase 8** | Analytics: 4 grafik Chart.js (CDN), warna dari CSS variables, ikut tema | ✅ Selesai & teruji |
+| **Fase 8** | Analytics: 4 grafik Chart.js 4.4.7 lokal (`public/js/vendor/`), font lokal (`public/fonts/`), tanpa CDN; warna dari CSS variables, ikut tema | ✅ Selesai & teruji |
 | **Fase 9** | Profile: email, nama tampilan, logout | ✅ Selesai & teruji |
-| **Fase 10** | README, pengujian akhir, push ke GitHub | 🔄 Uji selesai; push menunggu kredensial git |
+| **Fase 10** | README, pengujian akhir, push ke GitHub | ✅ Selesai (push `main` ke repo Laravel) |
 
 Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
@@ -30,20 +30,22 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **14 tes lulus, 100 assertion**: redirect tamu,
+- `php artisan test` → **15 tes lulus, 119 assertion**: redirect tamu,
   halaman terproteksi, dataset seeder 4 game / 9 patch note / 32 perubahan
   beserta keberadaan file cover, kotak akun demo on/off, login/logout,
   dashboard, CRUD game + validasi, validasi cover lokal `/images/...` vs
   URL, CRUD patch note dengan diff perubahan, filter & search patch note,
-  analytics, update profil.
+  analytics memakai Chart.js lokal (tanpa CDN), aset lokal (chart, font,
+  `fonts.css`) ada dan halaman tidak memuat URL CDN/Google Fonts, update
+  profil.
 
 ### Manual (HTTP terhadap `php artisan serve`)
 
 - `GET /` → redirect ke `/login`; semua halaman utama (dashboard, games,
   game detail/edit/create, patch notes, detail/edit/create, analytics,
   profile) → 200 setelah login.
-- Login akun demo (dari `.env`) berhasil, logout kembali ke
-  `/login`, rute terproteksi kembali redirect.
+- Login akun demo dari `.env` berhasil, logout kembali ke `/login`, rute
+  terproteksi kembali redirect.
 - Validasi: login salah → pesan "Email atau password salah"; form game
   tanpa nama → "Nama game wajib diisi"; register kosong/format salah →
   pesan per field.
@@ -62,6 +64,9 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
   termasuk Counter-Strike 2; aktivitas Jul 2, Agu 1, Sep 3, Okt 3) dan
   warna grafik berubah saat tema diganti (light → dark), tema tersimpan
   di `localStorage`.
+- Chart.js 4.4.7 dimuat dari `/js/vendor/chart.umd.min.js` dan font dari
+  `/fonts/*.woff2`; tidak ada satu pun request ke domain luar (tanpa CDN /
+  Google Fonts) dan keempat grafik tetap tampil.
 - Cover game memakai logo/gambar asli berwarna yang disimpan lokal di
   `public/images/games/` (Mobile Legends PNG, ikon V merah VALORANT PNG,
   ikon Paimon Genshin PNG, key art Counter-Strike 2 JPG). Keempat halaman
@@ -89,7 +94,10 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ## Catatan
 
-- `.env` tidak di-commit; `.env.example` disediakan tanpa kredensial.
+- `.env` tidak di-commit; `.env.example` disediakan tanpa kredensial
+  (`APP_KEY=`, `APP_SHOW_DEMO=false`, `DEMO_EMAIL=`, `DEMO_PASSWORD=`).
+- Seluruh aset pihak ketiga (Chart.js, font, logo) dibundel di `public/`
+  sehingga aplikasi berjalan penuh tanpa internet.
 - Akun demo dibuat oleh seeder dari `DEMO_EMAIL` / `DEMO_PASSWORD` di
   `.env`; kotak akun demo di halaman login hanya tampil bila
   `APP_SHOW_DEMO=true`.

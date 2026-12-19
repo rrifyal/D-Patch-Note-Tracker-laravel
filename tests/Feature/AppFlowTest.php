@@ -236,7 +236,35 @@ class AppFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Perubahan per Kategori')
             ->assertSee('PNT_ANALYTICS')
+            ->assertSee('js/vendor/chart.umd.min.js')
+            ->assertDontSee('cdn.jsdelivr.net')
+            ->assertDontSee('fonts.googleapis.com')
             ->assertDontSee('machine learning', false);
+    }
+
+    public function test_pages_use_local_assets_without_cdn(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get('/login')->assertOk()
+            ->assertSee('css/fonts.css')
+            ->assertDontSee('fonts.googleapis.com')
+            ->assertDontSee('fonts.gstatic.com');
+
+        $this->actingAs($user)->get('/dashboard')->assertOk()
+            ->assertSee('css/fonts.css')
+            ->assertDontSee('fonts.googleapis.com')
+            ->assertDontSee('cdn.jsdelivr.net');
+
+        foreach ([
+            'css/fonts.css' => 100,
+            'js/vendor/chart.umd.min.js' => 100000,
+            'fonts/plus-jakarta-sans.woff2' => 10000,
+            'fonts/jetbrains-mono.woff2' => 10000,
+        ] as $asset => $minBytes) {
+            $this->assertFileExists(public_path($asset));
+            $this->assertGreaterThan($minBytes, filesize(public_path($asset)), $asset);
+        }
     }
 
     public function test_profile_can_be_updated(): void

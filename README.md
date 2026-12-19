@@ -2,7 +2,9 @@
 
 **Game Update Log** — aplikasi web untuk mencatat, menelusuri, dan menganalisis
 **patch note game**. Dibangun dengan **Laravel 13 + Blade**, database
-**SQLite**, dan grafik **Chart.js** (via CDN) tanpa proses build npm.
+**SQLite**, dan grafik **Chart.js** tanpa proses build npm. Chart.js dan font
+disimpan lokal di dalam project, jadi aplikasi tetap tampil normal meski
+laptop demo tidak terhubung ke internet.
 
 Ini adalah versi cadangan (Laravel) dari project yang sama dengan versi
 React/Vercel/Supabase. Dataset, teks UI, dan token desainnya identik; yang
@@ -27,7 +29,8 @@ berbeda hanya cara menjalankannya.
 - **Analytics** — 4 grafik Chart.js dari data database: donat komposisi
   kategori, batang patch note per game, batang bertumpuk kategori per game,
   dan garis aktivitas per bulan. Semua murni agregasi data, **bukan** machine
-  learning.
+  learning. Chart.js dimuat dari file lokal (`public/js/vendor/chart.umd.min.js`),
+  bukan CDN.
 - **Mode terang & gelap** — toggle manual, default mengikuti sistem,
   tersimpan di `localStorage` (`pnt-theme`). Warna grafik ikut berganti karena
   dibaca dari CSS variables.
@@ -42,12 +45,14 @@ berbeda hanya cara menjalankannya.
 | Lapisan | Teknologi |
 | --- | --- |
 | Framework | Laravel 13 |
-| Tampilan | Blade, CSS murni (`public/css/app.css`), JS murni (`public/js/app.js`) |
+| Tampilan | Blade, CSS murni (`public/css/app.css`), JS murni (`public/js/app.js`), font lokal (`public/fonts/`) |
 | Auth | Laravel Breeze (Blade) |
 | Database | SQLite |
-| Grafik | Chart.js 4 via CDN |
+| Grafik | Chart.js 4.4.7 lokal (`public/js/vendor/chart.umd.min.js`) |
 
-Tanpa Vite/Tailwind/npm build, tanpa Supabase/Vercel/Gemini, tanpa fitur AI/ML.
+Tanpa Vite/Tailwind/npm build, tanpa Supabase/Vercel/Gemini, tanpa fitur AI/ML,
+dan tanpa CDN — seluruh aset (CSS, JS, grafik, font, logo) dilayani dari
+`public/`.
 
 ---
 
@@ -76,17 +81,31 @@ composer run setup   # install, key, migrate --seed
 composer run dev     # php artisan serve
 ```
 
-### Akun demo
+### Akun demo (opsional, khusus UAS)
 
-Akun demo dibuat oleh seeder dari nilai `DEMO_EMAIL` dan `DEMO_PASSWORD`
-di `.env` Anda sendiri (tidak pernah ditulis di repo, kode, atau README ini).
-Untuk menampilkan kotak "Akun demo" di halaman login set `APP_SHOW_DEMO=true`.
+Repo ini **tidak** berisi kredensial asli. `.env.example` sengaja dikosongkan
+(`APP_SHOW_DEMO=false`, `DEMO_EMAIL=`, `DEMO_PASSWORD=`), sehingga setelah
+langkah di atas aplikasi berjalan tanpa akun demo — silakan **Daftar** lewat
+halaman `/register` untuk membuat akun biasa.
 
-Untuk membuat ulang akun demo setelah mengubah `.env`:
+Untuk mengaktifkan akun demo di komputer Anda sendiri:
 
-```bash
-php artisan db:seed --class=DemoUserSeeder
-```
+1. Buka `.env`, isi `DEMO_EMAIL` dan `DEMO_PASSWORD` dengan pilihan Anda.
+2. Set `APP_SHOW_DEMO=true` agar kotak "Akun demo" + tombol "Isi Akun Demo"
+   tampil di halaman login.
+3. Jalankan:
+
+   ```bash
+   php artisan config:clear
+   php artisan db:seed --class=DemoUserSeeder
+   ```
+
+   Seeder membaca `DEMO_EMAIL` / `DEMO_PASSWORD` dari `.env` dan membuat
+   (atau memperbarui) akun tersebut. Bila salah satu kosong, seeder melewati
+   akun demo dengan peringatan.
+
+4. Login memakai email/password yang Anda isi sendiri, atau tekan
+   "Isi Akun Demo" lalu "Masuk".
 
 Setelah masa UAS, set `APP_SHOW_DEMO=false` dan kosongkan `DEMO_*`.
 
@@ -106,8 +125,11 @@ database/
 └─ database.sqlite            (gitignored)
 public/
 ├─ css/app.css                Token warna light/dark + seluruh gaya
+├─ css/fonts.css              @font-face lokal (Plus Jakarta Sans, JetBrains Mono)
+├─ fonts/                     File font .woff2 (tanpa Google Fonts/CDN)
 ├─ js/app.js                  Tema, drawer, dialog hapus, baris perubahan, toast
 ├─ js/analytics.js            Grafik Chart.js
+├─ js/vendor/chart.umd.min.js Chart.js 4.4.7 lokal (tanpa CDN)
 └─ images/games/              Logo resmi berwarna: Mobile Legends, VALORANT, Genshin Impact, Counter-Strike 2
 resources/views/
 ├─ layouts/                   app, auth (split), error
@@ -131,11 +153,12 @@ tests/Feature/AppFlowTest.php  Tes alur utama
 php artisan test
 ```
 
-Hasil terakhir: **14 tes lulus, 100 assertion** (redirect tamu, halaman
+Hasil terakhir: **15 tes lulus, 119 assertion** (redirect tamu, halaman
 terproteksi, dataset seeder 4 game / 9 patch note / 32 perubahan beserta
 file cover, kotak akun demo on/off, login/logout, dashboard, CRUD game +
 validasi, validasi cover lokal/URL, CRUD patch note dengan sinkronisasi
-perubahan, filter & search, analytics, update profil).
+perubahan, filter & search, analytics dengan Chart.js lokal tanpa CDN,
+aset lokal, update profil).
 
 ---
 
@@ -167,6 +190,12 @@ keperluan demo edukasi:
 - Counter-Strike 2 — key art resmi (Steam)
 
 Kolom cover game menerima URL `http/https` atau path lokal `/images/...`.
+
+Aset pihak ketiga lain yang ikut dibundel:
+
+- Chart.js 4.4.7 — lisensi MIT (`public/js/vendor/chart.umd.min.js`)
+- Font Plus Jakarta Sans & JetBrains Mono — SIL Open Font License 1.1
+  (`public/fonts/`, subset latin dari Google Fonts)
 
 ---
 

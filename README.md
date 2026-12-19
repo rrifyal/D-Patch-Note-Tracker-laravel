@@ -7,8 +7,9 @@ disimpan lokal di dalam project, jadi aplikasi tetap tampil normal meski
 laptop demo tidak terhubung ke internet.
 
 Ini adalah versi cadangan (Laravel) dari project yang sama dengan versi
-React/Vercel/Supabase. Dataset, teks UI, dan token desainnya identik; yang
-berbeda hanya cara menjalankannya.
+React/Vercel/Supabase. Teks UI dan token desainnya sama; perbedaannya: cara
+menjalankannya, logo game berwarna disimpan lokal, Chart.js & font dibundel
+lokal, serta ada tambahan game Counter-Strike 2 (lihat bagian Dataset).
 
 ---
 
@@ -177,8 +178,12 @@ Seeder berisi **4 game, 9 patch note, 32 perubahan**:
 | Genshin Impact | 2 | 7 |
 | Counter-Strike 2 | 2 | 7 |
 
-Tiga game pertama berasal dari `supabase/seed.sql` versi React;
-Counter-Strike 2 ditambahkan pada versi Laravel.
+Tiga game pertama (7 patch note, 25 perubahan) disalin dari
+`supabase/seed.sql` versi React. Counter-Strike 2 (2 patch note, 7 perubahan)
+ditambahkan pada versi Laravel atas permintaan pemilik project; teks patch
+note CS2 adalah **data contoh ilustratif**, bukan kutipan resmi dari Valve.
+Seluruh dataset (termasuk versi React) berisi tanggal dan angka contoh untuk
+keperluan demo, bukan arsip patch note resmi.
 
 ---
 
@@ -217,7 +222,8 @@ di Dashboard, tanpa tombol atau halaman palsu):
 4. **Rekomendasi patch terkait** — menampilkan patch note relevan lain.
 5. Reset password & verifikasi email (controller Breeze sudah disederhanakan
    pada versi ini).
-6. Upload/penyimpanan gambar cover (saat ini cover memakai URL).
+6. Upload file gambar cover (saat ini cover memakai path lokal `/images/...`
+   atau URL `http/https`).
 
 > Aplikasi ini **tidak** memakai machine learning atau model prediksi. Semua
 > angka di Dashboard dan Analytics dihitung langsung dari database.

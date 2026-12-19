@@ -1,5 +1,5 @@
 /* =========================================================================
-   Patch Note Tracker — grafik Analytics (Chart.js via CDN).
+   Patch Note Tracker — grafik Analytics (Chart.js lokal, tanpa CDN).
    Warna dibaca dari CSS variables sehingga ikut berganti saat mode
    terang/gelap diubah. Semua angka berasal dari data database.
    ========================================================================= */
@@ -29,7 +29,7 @@
 
       var message = document.createElement('div');
       message.className = 'chart-empty';
-      message.textContent = 'Grafik tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+      message.textContent = 'Grafik tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
       wrap.replaceWith(message);
     });
   }

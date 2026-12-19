@@ -12,7 +12,7 @@ Terakhir diperbarui: 19 Desember 2026
 | Fase | Isi | Status |
 | --- | --- | --- |
 | **Fase 1** | Scaffold Laravel 13 + Breeze (Blade) tanpa build npm, SQLite, `.env.example`, `config/demo.php` | ✅ Selesai |
-| **Fase 2** | Model Game/PatchNote/GameChange, migrasi, seeder data 4 game / 9 patch note / 32 perubahan (termasuk Counter-Strike 2) + akun demo | ✅ Selesai & terverifikasi |
+| **Fase 2** | Model Game/PatchNote/GameChange, migrasi, seeder data 4 game / 9 patch note / 32 perubahan (termasuk Counter-Strike 2, data contoh) + akun demo | ✅ Selesai & terverifikasi |
 | **Fase 3** | Layout app (sidebar/topbar) & split login, token warna light/dark, font, JS interaksi (tema, drawer, dialog hapus, baris perubahan) | ✅ Selesai |
 | **Fase 4** | Auth: login, register, logout, semua halaman wajib login | ✅ Selesai & teruji |
 | **Fase 5** | Dashboard: statistik, patch note terbaru, aksi cepat, tabel game, 4 kartu "Fitur akan datang" | ✅ Selesai & teruji |
@@ -20,7 +20,7 @@ Terakhir diperbarui: 19 Desember 2026
 | **Fase 7** | CRUD Patch Note + perubahan bertingkat, filter game/kategori, search, detail | ✅ Selesai & teruji |
 | **Fase 8** | Analytics: 4 grafik Chart.js 4.4.7 lokal (`public/js/vendor/`), font lokal (`public/fonts/`), tanpa CDN; warna dari CSS variables, ikut tema | ✅ Selesai & teruji |
 | **Fase 9** | Profile: email, nama tampilan, logout | ✅ Selesai & teruji |
-| **Fase 10** | README, pengujian akhir, push ke GitHub | ✅ Selesai (push `main` ke repo Laravel) |
+| **Fase 10** | README, pengujian akhir (clone baru, visual desktop/mobile, audit aset & rahasia), push ke GitHub | ✅ Selesai (push `main` ke repo Laravel) |
 
 Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
@@ -74,21 +74,53 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
   mode terang & gelap); daftar game, pencarian, dan navigasi ke
   Counter-Strike 2 berjalan; form edit valid untuk path lokal; tanpa
   error konsol.
-- Tanpa error di konsol browser.
+- Tanpa error di konsol browser (kecuali 404 yang disengaja pada halaman
+  uji `/halaman-tidak-ada`).
+
+### Manual (final, 19 Desember 2026)
+
+- **Clone baru dari GitHub** (`git clone` ke folder kosong) dua jalur:
+  1. Mengikuti README langkah demi langkah (`composer install`,
+     `copy .env.example .env`, `key:generate`, buat file SQLite,
+     `migrate --seed`) → 4 game / 9 patch note / 32 perubahan, kotak akun
+     demo tersembunyi, register akun baru berhasil, semua halaman 200,
+     aset lokal (Chart.js, font, 4 cover) 200, `php artisan test` lulus.
+  2. `composer run setup` → `.env`, `APP_KEY`, database, seed, dan
+     15 tes lulus tanpa langkah tambahan.
+  Setelah `DEMO_EMAIL` / `DEMO_PASSWORD` / `APP_SHOW_DEMO=true` diisi di
+  `.env` clone dan `php artisan db:seed --class=DemoUserSeeder`, kotak demo
+  tampil dan login demo mengarah ke `/dashboard`.
+- **Visual desktop 1440×900 & mobile 390×844** (Chrome headless via CDP):
+  login, register, dashboard, games, detail CS2 & ML, tambah/edit game,
+  patch notes, detail/tambah/edit patch note, analytics, profile, dan
+  halaman 404 — tanpa overflow horizontal, tanpa gambar rusak, drawer
+  mobile buka/tutup benar (sidebar `fixed` 264px → 0), mode gelap tetap
+  setelah reload, grafik berganti warna palet (`#2f7d4f…` → `#4fb37a…`),
+  tanpa request ke domain luar. Screenshot disimpan di folder backup.
+- **Kepatuhan desain**: tidak ada `gradient`, `backdrop-filter`,
+  `box-shadow`, `text-shadow`, atau `filter` di CSS; radius maksimal 6px;
+  satu warna aksen; 4 kartu "Fitur akan datang" tanpa `<a>`, `<button>`,
+  `<form>`, atau `onclick`; tidak ada emoji di tampilan UI.
+- **Audit rahasia**: tidak ada `APP_KEY`, password demo, atau `.env` di
+  seluruh riwayat git maupun repo GitHub; email demo pernah tercatat di
+  commit dokumentasi lalu riwayat ditulis ulang (force-push) dan sudah
+  diverifikasi bersih.
 
 ---
 
 ## Belum Teruji / Keterbatasan
 
-- Layout desktop penuh (>960px) belum di-screenshot karena jendela
-  browser sesi ini sempit (570px); struktur CSS grid sidebar 248px sudah
-  dipastikan lewat kode dan layout sempit (drawer) teruji visual.
-- Klik berbasis koordinat untuk elemen jauh di bawah halaman sempat
-  gagal di tool browser; logika baris perubahan diverifikasi lewat
-  `element.click()` di DOM (event listener yang sama).
+- Data Counter-Strike 2 (2 patch note, 7 perubahan) adalah **data contoh
+  ilustratif** buatan penyusun atas permintaan pemilik project, bukan
+  kutipan patch note resmi Valve. Tiga game lain disalin dari
+  `supabase/seed.sql` versi React (juga data demo).
 - Versi React (`supabase/seed.sql`) masih memakai URL picsum dan belum
   memiliki data Counter-Strike 2; perubahan ini baru diterapkan di versi
   Laravel.
+- Cadangan offline di flashdisk belum bisa dibuat karena tidak ada drive
+  removable yang terpasang saat pemeriksaan; folder cadangan sementara
+  (termasuk `vendor`, `.env`, database, dan screenshot) sudah disiapkan di
+  `D:\Patch Note Tracker laravel - backup` untuk disalin ke flashdisk.
 
 ---
 

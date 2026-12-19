@@ -7,11 +7,17 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Games</h1>
-            <p class="page-subtitle">Kelola daftar game dan lihat riwayat patch note-nya.</p>
+            @auth
+                <p class="page-subtitle">Kelola daftar game dan lihat riwayat patch note-nya.</p>
+            @else
+                <p class="page-subtitle">Daftar game yang tersedia beserta riwayat patch note-nya.</p>
+            @endauth
         </div>
-        <div class="page-actions">
-            <a href="{{ route('games.create') }}" class="btn btn-primary">Tambah Game</a>
-        </div>
+        @auth
+            <div class="page-actions">
+                <a href="{{ route('games.create') }}" class="btn btn-primary">Tambah Game</a>
+            </div>
+        @endauth
     </div>
 
     <form method="GET" action="{{ route('games.index') }}" class="card filter-card" role="search">
@@ -43,8 +49,12 @@
                     <a href="{{ route('games.index') }}" class="btn btn-secondary btn-sm">Reset pencarian</a>
                 @else
                     <p class="empty-title">Belum ada game</p>
-                    <p class="empty-text">Tambahkan game pertama untuk mulai mencatat patch note dan perubahannya.</p>
-                    <a href="{{ route('games.create') }}" class="btn btn-primary btn-sm">Tambah Game</a>
+                    @auth
+                        <p class="empty-text">Tambahkan game pertama untuk mulai mencatat patch note dan perubahannya.</p>
+                        <a href="{{ route('games.create') }}" class="btn btn-primary btn-sm">Tambah Game</a>
+                    @else
+                        <p class="empty-text">Belum ada game yang tercatat. Daftar game akan tampil di sini setelah editor menambahkannya.</p>
+                    @endauth
                 @endif
             </div>
         @else
@@ -70,12 +80,14 @@
                                 <td>
                                     <div class="table-actions">
                                         <a href="{{ route('games.show', $game) }}" class="btn btn-secondary btn-sm">Detail</a>
-                                        <a href="{{ route('games.edit', $game) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                        <form method="POST" action="{{ route('games.destroy', $game) }}" data-confirm="Game &quot;{{ $game->name }}&quot; beserta seluruh patch note dan perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                        </form>
+                                        @auth
+                                            <a href="{{ route('games.edit', $game) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                            <form method="POST" action="{{ route('games.destroy', $game) }}" data-confirm="Game &quot;{{ $game->name }}&quot; beserta seluruh patch note dan perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                            </form>
+                                        @endauth
                                     </div>
                                 </td>
                             </tr>

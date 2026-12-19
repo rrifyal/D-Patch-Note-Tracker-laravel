@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')
-        : redirect()->route('login');
+        : redirect()->route('patch-notes.index');
 });
 
 Route::middleware('guest')->group(function () {
@@ -28,12 +28,25 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::resource('games', GameController::class);
+    // Rute tulis didaftarkan lebih dulu supaya /games/create dan
+    // /patch-notes/create tidak pernah tertangkap sebagai rute detail.
+    Route::resource('games', GameController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::resource('patch-notes', PatchNoteController::class)
-        ->parameters(['patch-notes' => 'patchNote']);
-
-    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
+        ->parameters(['patch-notes' => 'patchNote'])
+        ->only(['create', 'store', 'edit', 'update', 'destroy']);
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
+
+// Halaman baca publik: tamu boleh melihat, tapi tidak boleh mengubah data.
+Route::get('/games', [GameController::class, 'index'])->name('games.index');
+Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show')->whereNumber('game');
+
+Route::get('/patch-notes', [PatchNoteController::class, 'index'])->name('patch-notes.index');
+Route::get('/patch-notes/{patchNote}', [PatchNoteController::class, 'show'])
+    ->name('patch-notes.show')
+    ->whereNumber('patchNote');
+
+Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');

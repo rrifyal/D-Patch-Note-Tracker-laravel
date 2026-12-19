@@ -101,7 +101,7 @@
     </div>
 
     <p class="chart-note">
-        Semua grafik di atas adalah agregasi langsung dari data yang Anda masukkan.
+        Semua grafik di atas adalah agregasi langsung dari data yang tercatat di aplikasi ini.
         Warna grafik mengikuti mode terang/gelap yang sedang aktif.
     </p>
 @endsection

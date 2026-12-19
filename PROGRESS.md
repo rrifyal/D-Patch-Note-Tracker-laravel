@@ -3,7 +3,7 @@
 Versi cadangan berbasis Laravel dari project yang sama dengan versi
 React/Vercel/Supabase. Dokumen ini diperbarui setiap tahap.
 
-Terakhir diperbarui: 19 Desember 2026
+Terakhir diperbarui: 20 Desember 2026
 
 ---
 
@@ -14,13 +14,14 @@ Terakhir diperbarui: 19 Desember 2026
 | **Fase 1** | Scaffold Laravel 13 + Breeze (Blade) tanpa build npm, SQLite, `.env.example`, `config/demo.php` | ✅ Selesai |
 | **Fase 2** | Model Game/PatchNote/GameChange, migrasi, seeder data 4 game / 9 patch note / 32 perubahan (termasuk Counter-Strike 2, data contoh) + akun demo | ✅ Selesai & terverifikasi |
 | **Fase 3** | Layout app (sidebar/topbar) & split login, token warna light/dark, font, JS interaksi (tema, drawer, dialog hapus, baris perubahan) | ✅ Selesai |
-| **Fase 4** | Auth: login, register, logout, semua halaman wajib login | ✅ Selesai & teruji |
+| **Fase 4** | Auth: login, register, logout (Breeze) | ✅ Selesai & teruji |
 | **Fase 5** | Dashboard: statistik, patch note terbaru, aksi cepat, tabel game, 4 kartu "Fitur akan datang" | ✅ Selesai & teruji |
 | **Fase 6** | CRUD Game: list + search + pagination, detail, tambah, edit, hapus (konfirmasi) | ✅ Selesai & teruji |
 | **Fase 7** | CRUD Patch Note + perubahan bertingkat, filter game/kategori, search, detail | ✅ Selesai & teruji |
 | **Fase 8** | Analytics: 4 grafik Chart.js 4.4.7 lokal (`public/js/vendor/`), font lokal (`public/fonts/`), tanpa CDN; warna dari CSS variables, ikut tema | ✅ Selesai & teruji |
 | **Fase 9** | Profile: email, nama tampilan, logout | ✅ Selesai & teruji |
 | **Fase 10** | README, pengujian akhir (clone baru, visual desktop/mobile, audit aset & rahasia), push ke GitHub | ✅ Selesai (push `main` ke repo Laravel) |
+| **Fase 11** | Mode baca publik: tamu boleh membaca games, patch notes, analytics; hanya akun login (editor) yang boleh menulis. Tag pengaman `demo-v1`, dikerjakan di branch `public-read-mode` | ✅ Selesai & teruji |
 
 Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
@@ -30,20 +31,27 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **15 tes lulus, 119 assertion**: redirect tamu,
-  halaman terproteksi, dataset seeder 4 game / 9 patch note / 32 perubahan
-  beserta keberadaan file cover, kotak akun demo on/off, login/logout,
-  dashboard, CRUD game + validasi, validasi cover lokal `/images/...` vs
-  URL, CRUD patch note dengan diff perubahan, filter & search patch note,
-  analytics memakai Chart.js lokal (tanpa CDN), aset lokal (chart, font,
-  `fonts.css`) ada dan halaman tidak memuat URL CDN/Google Fonts, update
-  profil.
+- `php artisan test` → **20 tes lulus, 256 assertion**: mode baca publik
+  (tamu 200 di daftar/detail games & patch notes dan analytics dengan subjudul
+  netral, tanpa teks
+  tombol Tambah/Edit/Hapus, tanpa form `data-confirm`/dialog konfirmasi,
+  tanpa data akun; editor tetap melihat tombol tulis; tamu dialihkan ke login
+  untuk halaman tulis, dashboard, profile, dan semua POST/PUT/PATCH/DELETE
+  tanpa mengubah database; root tamu → daftar patch note, root user login →
+  dashboard; login kembali ke halaman yang diminta), dataset seeder 4 game /
+  9 patch note / 32 perubahan beserta keberadaan file cover, kotak akun demo
+  on/off, login/logout, dashboard, CRUD game + validasi, validasi cover lokal
+  `/images/...` vs URL, CRUD patch note dengan diff perubahan, filter & search
+  patch note, analytics memakai Chart.js lokal (tanpa CDN), aset lokal (chart,
+  font, `fonts.css`) ada dan halaman tidak memuat URL CDN/Google Fonts,
+  update profil.
 
 ### Manual (HTTP terhadap `php artisan serve`)
 
-- `GET /` → redirect ke `/login`; semua halaman utama (dashboard, games,
-  game detail/edit/create, patch notes, detail/edit/create, analytics,
-  profile) → 200 setelah login.
+- `GET /` → tamu diarahkan ke `/patch-notes` (daftar patch note), user login
+  ke `/dashboard`; halaman baca publik (games, detail game, patch notes,
+  detail patch note, analytics) → 200 tanpa login, sedangkan halaman tulis,
+  dashboard, dan profile tetap redirect ke login.
 - Login akun demo dari `.env` berhasil, logout kembali ke `/login`, rute
   terproteksi kembali redirect.
 - Validasi: login salah → pesan "Email atau password salah"; form game
@@ -77,7 +85,29 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 - Tanpa error di konsol browser (kecuali 404 yang disengaja pada halaman
   uji `/halaman-tidak-ada`).
 
-### Manual (final, 19 Desember 2026)
+### Manual (mode baca publik, 20 Desember 2026)
+
+- Tamu (browser, tanpa login): `/` → daftar patch note; sidebar berisi
+  Patch Notes, Games, Analytics, Masuk, Daftar (tanpa Dashboard/Profile/
+  Logout); filter kategori dan pencarian game berfungsi; detail game &
+  patch note, analytics, dan toggle tema berfungsi (tersimpan `dark` di
+  `localStorage`); tidak ada tombol Tambah/Edit/Hapus maupun dialog hapus
+  di halaman publik; tanpa error konsol.
+- Editor (login lewat "Isi Akun Demo"): tombol tulis muncul kembali;
+  tambah patch note dengan 2 perubahan → Analytics 9→10 patch note,
+  32→34 perubahan (rata-rata 3,6→3,4); hapus patch note uji lewat dialog
+  konfirmasi → data kembali 9 patch note / 32 perubahan; logout → mode
+  tamu kembali.
+- Visual desktop 1440×900 & mobile 390×844 (Chrome headless): halaman
+  publik tidak mengalami overflow horizontal (diukur `scrollWidth` =
+  `clientWidth` pada viewport 390px untuk games, patch notes, analytics,
+  dan kedua halaman detail).
+
+### Manual (final, 19 Desember 2026 — sebelum mode baca publik)
+
+> Catatan: bagian ini merekam verifikasi saat aplikasi masih mewajibkan login.
+> Setelah Fase 11 (mode baca publik), jumlah tes menjadi 20 dan halaman publik
+> bisa dibuka tanpa login.
 
 - **Clone baru dari GitHub** (`git clone` ke folder kosong) dua jalur:
   1. Mengikuti README langkah demi langkah (`composer install`,
@@ -134,6 +164,11 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
   `.env`; kotak akun demo di halaman login hanya tampil bila
   `APP_SHOW_DEMO=true`.
 - Database SQLite ada di `database/database.sqlite` (gitignored).
+- Mode baca publik: pengunjung tanpa login hanya bisa membaca; menulis data
+  (tambah/edit/hapus game & patch note) wajib akun login. Tidak ada role/admin
+  terpisah. Pendaftaran masih terbuka, jadi siapa pun yang mendaftar menjadi
+  editor — cukup untuk demo, bukan untuk produksi. Halaman publik tidak
+  menampilkan email atau data akun siapa pun.
 
 ---
 

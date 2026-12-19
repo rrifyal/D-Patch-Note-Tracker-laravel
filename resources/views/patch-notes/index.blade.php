@@ -13,11 +13,17 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Patch Notes</h1>
-            <p class="page-subtitle">Catat perubahan buff, nerf, fix, dan fitur baru untuk tiap game.</p>
+            @auth
+                <p class="page-subtitle">Catat perubahan buff, nerf, fix, dan fitur baru untuk tiap game.</p>
+            @else
+                <p class="page-subtitle">Patch note terbaru dari tiap game.</p>
+            @endauth
         </div>
-        <div class="page-actions">
-            <a href="{{ route('patch-notes.create') }}" class="btn btn-primary">Tambah Patch Note</a>
-        </div>
+        @auth
+            <div class="page-actions">
+                <a href="{{ route('patch-notes.create') }}" class="btn btn-primary">Tambah Patch Note</a>
+            </div>
+        @endauth
     </div>
 
     <form method="GET" action="{{ route('patch-notes.index') }}" class="card filter-card" role="search">
@@ -82,8 +88,12 @@
                     <a href="{{ route('patch-notes.index') }}" class="btn btn-secondary btn-sm">Reset filter</a>
                 @else
                     <p class="empty-title">Belum ada patch note</p>
-                    <p class="empty-text">Mulai catat update game pertama beserta perubahan buff, nerf, fix, atau fitur barunya.</p>
-                    <a href="{{ route('patch-notes.create') }}" class="btn btn-primary btn-sm">Tambah Patch Note</a>
+                    @auth
+                        <p class="empty-text">Mulai catat update game pertama beserta perubahan buff, nerf, fix, atau fitur barunya.</p>
+                        <a href="{{ route('patch-notes.create') }}" class="btn btn-primary btn-sm">Tambah Patch Note</a>
+                    @else
+                        <p class="empty-text">Belum ada patch note yang tercatat. Patch note akan tampil di sini setelah editor menambahkannya.</p>
+                    @endauth
                 @endif
             </div>
         @else
@@ -120,12 +130,14 @@
 
                             <div class="note-actions">
                                 <a href="{{ route('patch-notes.show', $note) }}" class="btn btn-secondary btn-sm">Lihat</a>
-                                <a href="{{ route('patch-notes.edit', $note) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('patch-notes.destroy', $note) }}" data-confirm="Patch note &quot;{{ $note->version }} — {{ $note->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                </form>
+                                @auth
+                                    <a href="{{ route('patch-notes.edit', $note) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form method="POST" action="{{ route('patch-notes.destroy', $note) }}" data-confirm="Patch note &quot;{{ $note->version }} — {{ $note->title }}&quot; beserta seluruh perubahannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                @endauth
                             </div>
                         </div>
                     </article>

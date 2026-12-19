@@ -66,15 +66,16 @@
         <div class="field field-full">
             <label for="cover_url">URL cover</label>
             <input
-                type="url"
+                type="text"
+                inputmode="url"
                 id="cover_url"
                 name="cover_url"
                 value="{{ old('cover_url', $game->cover_url) }}"
                 class="input @error('cover_url') is-invalid @enderror"
-                placeholder="https://contoh.com/cover.jpg"
+                placeholder="https://contoh.com/cover.jpg atau /images/games/logo.svg"
                 maxlength="2048"
             >
-            <p class="field-hint">Opsional. Alamat gambar http atau https untuk ditampilkan di halaman detail game.</p>
+            <p class="field-hint">Opsional. Alamat gambar http/https, atau path lokal di <code>/images/...</code> (mis. logo game bawaan). Ditampilkan di halaman detail game.</p>
             @error('cover_url')
                 <p class="field-error">{{ $message }}</p>
             @enderror

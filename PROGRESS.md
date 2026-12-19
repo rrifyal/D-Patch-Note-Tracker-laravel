@@ -3,7 +3,7 @@
 Versi cadangan berbasis Laravel dari project yang sama dengan versi
 React/Vercel/Supabase. Dokumen ini diperbarui setiap tahap.
 
-Terakhir diperbarui: 18 Desember 2026
+Terakhir diperbarui: 19 Desember 2026
 
 ---
 
@@ -30,10 +30,11 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **12 tes lulus, 74 assertion**: redirect tamu,
+- `php artisan test` → **13 tes lulus, 88 assertion**: redirect tamu,
   halaman terproteksi, kotak akun demo on/off, login/logout, dashboard,
-  CRUD game + validasi, CRUD patch note dengan diff perubahan, filter &
-  search patch note, analytics, update profil.
+  CRUD game + validasi, validasi cover lokal `/images/...` vs URL,
+  CRUD patch note dengan diff perubahan, filter & search patch note,
+  analytics, update profil.
 
 ### Manual (HTTP terhadap `php artisan serve`)
 
@@ -60,6 +61,12 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
   7/11/7 perubahan per game; aktivitas Jul–Okt 2026) dan warna grafik
   berubah saat tema diganti (light → dark), tema tersimpan di
   `localStorage`.
+- Cover game diganti dari foto acak (picsum) ke logo resmi masing-masing
+  game yang disimpan lokal di `public/images/games/` (Mobile Legends PNG,
+  VALORANT SVG, Genshin Impact SVG dari Wikimedia Commons). Ketiga halaman
+  detail menampilkan logo dengan benar di mode terang & gelap (panel putih
+  agar logo hitam tetap terbaca), form edit valid untuk path lokal, tanpa
+  error konsol.
 - Tanpa error di konsol browser.
 
 ---

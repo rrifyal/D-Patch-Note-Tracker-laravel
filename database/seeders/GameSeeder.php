@@ -22,7 +22,7 @@ class GameSeeder extends Seeder
                 'genre' => 'MOBA',
                 'developer' => 'Moonton',
                 'description' => 'Game MOBA lima-lawan-lima yang sangat populer di Asia Tenggara. Setiap hero menerima penyesuaian berkala melalui patch note untuk menjaga keseimbangan meta.',
-                'cover_url' => 'https://picsum.photos/seed/mobile-legends/600/400',
+                'cover_url' => '/images/games/mobile-legends.png',
                 'patch_notes' => [
                     [
                         'version' => '1.9.20',
@@ -69,7 +69,7 @@ class GameSeeder extends Seeder
                 'genre' => 'FPS / Tactical Shooter',
                 'developer' => 'Riot Games',
                 'description' => 'Game tembak taktis 5v5 dengan agen yang memiliki kemampuan unik. Patch note-nya mengatur keseimbangan agen dan peta kompetitif.',
-                'cover_url' => 'https://picsum.photos/seed/valorant/600/400',
+                'cover_url' => '/images/games/valorant.svg',
                 'patch_notes' => [
                     [
                         'version' => '10.08',
@@ -103,7 +103,7 @@ class GameSeeder extends Seeder
                 'genre' => 'Action RPG',
                 'developer' => 'HoYoverse',
                 'description' => 'Game action RPG dunia terbuka dengan sistem reaksi elemental. Patch biasanya membawa penyesuaian karakter, domain, dan event musiman.',
-                'cover_url' => 'https://picsum.photos/seed/genshin-impact/600/400',
+                'cover_url' => '/images/games/genshin-impact.svg',
                 'patch_notes' => [
                     [
                         'version' => '6.1',

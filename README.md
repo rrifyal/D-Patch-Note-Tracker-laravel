@@ -107,7 +107,8 @@ database/
 public/
 ├─ css/app.css                Token warna light/dark + seluruh gaya
 ├─ js/app.js                  Tema, drawer, dialog hapus, baris perubahan, toast
-└─ js/analytics.js            Grafik Chart.js
+├─ js/analytics.js            Grafik Chart.js
+└─ images/games/              Logo resmi game bawaan (Mobile Legends, VALORANT, Genshin Impact)
 resources/views/
 ├─ layouts/                   app, auth (split), error
 ├─ partials/                  flash, confirm-dialog, pagination
@@ -130,10 +131,20 @@ tests/Feature/AppFlowTest.php  Tes alur utama
 php artisan test
 ```
 
-Hasil terakhir: **12 tes lulus, 74 assertion** (redirect tamu, halaman
+Hasil terakhir: **13 tes lulus, 88 assertion** (redirect tamu, halaman
 terproteksi, kotak akun demo on/off, login/logout, dashboard, CRUD game +
-validasi, CRUD patch note dengan sinkronisasi perubahan, filter & search,
-analytics, update profil).
+validasi, validasi cover lokal/URL, CRUD patch note dengan sinkronisasi
+perubahan, filter & search, analytics, update profil).
+
+---
+
+## Kredit Logo
+
+Logo game bawaan di `public/images/games/` diambil dari Wikimedia Commons
+(Mobile Legends, VALORANT, Genshin Impact) dan merupakan merek dagang
+masing-masing pemiliknya; dipakai di sini hanya untuk keperluan demo
+edukasi. Kolom cover game menerima URL `http/https` atau path lokal
+`/images/...`.
 
 ---
 

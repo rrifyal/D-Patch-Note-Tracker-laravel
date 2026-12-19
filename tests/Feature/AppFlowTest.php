@@ -120,6 +120,30 @@ class AppFlowTest extends TestCase
             ->assertSessionHasErrors('name');
     }
 
+    public function test_game_cover_accepts_local_logo_path_and_http_url_only(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/games', ['name' => 'Dengan Logo', 'cover_url' => '/images/games/valorant.svg'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+        $game = Game::where('name', 'Dengan Logo')->firstOrFail();
+        $this->assertSame('/images/games/valorant.svg', $game->cover_url);
+
+        $this->actingAs($user)->get("/games/{$game->id}")->assertOk()->assertSee('/images/games/valorant.svg');
+
+        $this->actingAs($user)
+            ->post('/games', ['name' => 'URL Resmi', 'cover_url' => 'https://contoh.test/cover.jpg'])
+            ->assertSessionHasNoErrors();
+
+        foreach (['javascript:alert(1)', 'bukan-url', '/images/../.env', '/uploads/a.png'] as $bad) {
+            $this->actingAs($user)
+                ->post('/games', ['name' => 'Cover Salah', 'cover_url' => $bad])
+                ->assertSessionHasErrors('cover_url');
+        }
+    }
+
     public function test_patch_note_crud_with_nested_changes(): void
     {
         $user = User::factory()->create();

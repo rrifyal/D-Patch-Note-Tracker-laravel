@@ -162,9 +162,10 @@ tests/Feature/AppFlowTest.php  Tes alur utama
 php artisan test
 ```
 
-Hasil terakhir: **19 tes lulus, 212 assertion** (tamu boleh membaca halaman
-publik tanpa tombol tulis, tamu dialihkan ke login saat membuka halaman tulis
-dan saat mencoba POST/PUT/PATCH/DELETE tanpa mengubah database, root `/` tamu
+Hasil terakhir: **20 tes lulus, 240 assertion** (tamu boleh membaca halaman
+publik tanpa tombol tulis, form hapus, maupun dialog konfirmasi; editor tetap
+melihat tombol tulis; tamu dialihkan ke login saat membuka halaman tulis
+dan saat mencoba POST/PUT/PATCH/DELETE tanpa mengubah database; root `/` tamu
 → daftar patch note dan root user login → dashboard, login kembali ke halaman
 yang diminta, dataset seeder 4 game / 9 patch note / 32 perubahan beserta
 file cover, kotak akun demo on/off, login/logout, dashboard, CRUD game +

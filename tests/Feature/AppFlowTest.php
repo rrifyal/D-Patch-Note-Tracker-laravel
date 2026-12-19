@@ -107,8 +107,32 @@ class AppFlowTest extends TestCase
                 ->assertDontSee('Tambah')
                 ->assertDontSee('Edit')
                 ->assertDontSee('Hapus')
+                ->assertDontSee('data-confirm', false)
+                ->assertDontSee('id="confirm-dialog"', false)
                 ->assertDontSee($user->email);
         }
+    }
+
+    public function test_editor_sees_write_actions_on_public_pages(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->game(['name' => 'Game Editor']);
+        $note = $this->patchNote($game, ['title' => 'Patch Editor']);
+
+        $this->actingAs($user)->get('/games')
+            ->assertOk()->assertSee('Tambah Game')->assertSee('Edit')->assertSee('Hapus');
+
+        $this->actingAs($user)->get("/games/{$game->id}")
+            ->assertOk()->assertSee('Tambah Patch Note')->assertSee('Edit')->assertSee('Hapus');
+
+        $this->actingAs($user)->get('/patch-notes')
+            ->assertOk()->assertSee('Tambah Patch Note')->assertSee('Edit')->assertSee('Hapus');
+
+        $this->actingAs($user)->get("/patch-notes/{$note->id}")
+            ->assertOk()->assertSee('Edit Perubahan')->assertSee('Hapus');
+
+        $this->actingAs($user)->get('/analytics')
+            ->assertOk()->assertSee('Dashboard')->assertSee('Logout');
     }
 
     public function test_guest_writes_are_redirected_to_login_and_do_not_change_data(): void

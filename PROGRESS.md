@@ -31,11 +31,12 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **19 tes lulus, 212 assertion**: mode baca publik
+- `php artisan test` → **20 tes lulus, 240 assertion**: mode baca publik
   (tamu 200 di daftar/detail games & patch notes dan analytics tanpa teks
-  tombol Tambah/Edit/Hapus, tanpa data akun; tamu dialihkan ke login untuk
-  halaman tulis, dashboard, profile, dan semua POST/PUT/PATCH/DELETE tanpa
-  mengubah database; root tamu → daftar patch note, root user login →
+  tombol Tambah/Edit/Hapus, tanpa form `data-confirm`/dialog konfirmasi,
+  tanpa data akun; editor tetap melihat tombol tulis; tamu dialihkan ke login
+  untuk halaman tulis, dashboard, profile, dan semua POST/PUT/PATCH/DELETE
+  tanpa mengubah database; root tamu → daftar patch note, root user login →
   dashboard; login kembali ke halaman yang diminta), dataset seeder 4 game /
   9 patch note / 32 perubahan beserta keberadaan file cover, kotak akun demo
   on/off, login/logout, dashboard, CRUD game + validasi, validasi cover lokal
@@ -101,7 +102,11 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
   `clientWidth` pada viewport 390px untuk games, patch notes, analytics,
   dan kedua halaman detail).
 
-### Manual (final, 19 Desember 2026)
+### Manual (final, 19 Desember 2026 — sebelum mode baca publik)
+
+> Catatan: bagian ini merekam verifikasi saat aplikasi masih mewajibkan login.
+> Setelah Fase 11 (mode baca publik), jumlah tes menjadi 20 dan halaman publik
+> bisa dibuka tanpa login.
 
 - **Clone baru dari GitHub** (`git clone` ke folder kosong) dua jalur:
   1. Mengikuti README langkah demi langkah (`composer install`,

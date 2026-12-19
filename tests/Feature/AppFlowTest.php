@@ -39,6 +39,21 @@ class AppFlowTest extends TestCase
         $this->get('/')->assertRedirect('/login');
     }
 
+    public function test_game_seeder_produces_expected_dataset_with_existing_covers(): void
+    {
+        $this->seed(\Database\Seeders\GameSeeder::class);
+
+        $this->assertDatabaseCount('games', 4);
+        $this->assertDatabaseCount('patch_notes', 9);
+        $this->assertDatabaseCount('game_changes', 32);
+        $this->assertDatabaseHas('games', ['name' => 'Counter-Strike 2', 'cover_url' => '/images/games/cs2.jpg']);
+
+        foreach (Game::pluck('cover_url') as $cover) {
+            $this->assertStringStartsWith('/images/games/', $cover);
+            $this->assertFileExists(public_path(ltrim($cover, '/')));
+        }
+    }
+
     public function test_guest_cannot_access_protected_pages(): void
     {
         foreach (['/dashboard', '/games', '/patch-notes', '/analytics', '/profile'] as $path) {

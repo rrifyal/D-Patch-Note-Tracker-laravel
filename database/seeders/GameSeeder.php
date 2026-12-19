@@ -7,8 +7,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Data contoh Patch Note Tracker: 3 game, 7 patch note, 25 perubahan.
- * Isi dan teks diambil dari supabase/seed.sql versi React.
+ * Data contoh Patch Note Tracker: 4 game, 9 patch note, 32 perubahan.
+ * Tiga game pertama diambil dari supabase/seed.sql versi React; game keempat
+ * (Counter-Strike 2) ditambahkan pada versi Laravel.
  * Aman dijalankan berulang: game dan patch note memakai updateOrCreate,
  * perubahan pada tiap patch note disusun ulang dari data seed.
  */
@@ -23,6 +24,7 @@ class GameSeeder extends Seeder
                 'developer' => 'Moonton',
                 'description' => 'Game MOBA lima-lawan-lima yang sangat populer di Asia Tenggara. Setiap hero menerima penyesuaian berkala melalui patch note untuk menjaga keseimbangan meta.',
                 'cover_url' => '/images/games/mobile-legends.png',
+                // Logo resmi Mobile Legends: Bang Bang (transparan).
                 'patch_notes' => [
                     [
                         'version' => '1.9.20',
@@ -69,7 +71,7 @@ class GameSeeder extends Seeder
                 'genre' => 'FPS / Tactical Shooter',
                 'developer' => 'Riot Games',
                 'description' => 'Game tembak taktis 5v5 dengan agen yang memiliki kemampuan unik. Patch note-nya mengatur keseimbangan agen dan peta kompetitif.',
-                'cover_url' => '/images/games/valorant.svg',
+                'cover_url' => '/images/games/valorant.png',
                 'patch_notes' => [
                     [
                         'version' => '10.08',
@@ -103,7 +105,7 @@ class GameSeeder extends Seeder
                 'genre' => 'Action RPG',
                 'developer' => 'HoYoverse',
                 'description' => 'Game action RPG dunia terbuka dengan sistem reaksi elemental. Patch biasanya membawa penyesuaian karakter, domain, dan event musiman.',
-                'cover_url' => '/images/games/genshin-impact.svg',
+                'cover_url' => '/images/games/genshin-impact.png',
                 'patch_notes' => [
                     [
                         'version' => '6.1',
@@ -128,6 +130,40 @@ class GameSeeder extends Seeder
                             ['category' => 'fitur_baru', 'title' => 'Sistem Artifact', 'description' => 'Menambahkan fitur loadout artifact dan penyaringan berdasarkan stat utama.'],
                             ['category' => 'buff', 'title' => 'Dehya', 'description' => 'Damage Redirection dari passive dinaikkan dan durasi Golden Forged Form diperpanjang 2 detik.'],
                             ['category' => 'fix', 'title' => 'Navigasi', 'description' => 'Memperbaiki marker quest yang kadang tidak muncul di area Natlan.'],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'Counter-Strike 2',
+                'genre' => 'FPS / Tactical Shooter',
+                'developer' => 'Valve',
+                'description' => 'Game tembak taktis lima-lawan-lima berbasis ekonomi ronde. Setiap patch note biasanya menyesuaikan keseimbangan senjata, utilitas, dan peta kompetitif.',
+                'cover_url' => '/images/games/cs2.jpg',
+                'patch_notes' => [
+                    [
+                        'version' => '1.40.8.0',
+                        'title' => 'Penyesuaian Rifle dan Perbaikan Peta',
+                        'release_date' => '2026-10-09',
+                        'summary' => 'Nerf M4A1-S, buff Galil AR, serta perbaikan bug smoke dan hitbox di beberapa peta kompetitif.',
+                        'content' => 'Update ini menyeimbangkan rifle kelas menengah dan memperbaiki beberapa masalah utilitas yang sering dikeluhkan pemain di mode Premier.',
+                        'changes' => [
+                            ['category' => 'nerf', 'title' => 'M4A1-S', 'description' => 'Damage jarak jauh dikurangi dari 35 menjadi 33 dan akurasi saat bergerak sedikit diturunkan.'],
+                            ['category' => 'buff', 'title' => 'Galil AR', 'description' => 'Harga diturunkan dari $1800 menjadi $1700 dan recoil tembakan awal dikurangi 10%.'],
+                            ['category' => 'fix', 'title' => 'Inferno', 'description' => 'Memperbaiki bug smoke yang kadang tidak memadamkan api di area Banana.'],
+                            ['category' => 'fitur_baru', 'title' => 'Statistik Ronde', 'description' => 'Menambahkan panel statistik akhir ronde yang menampilkan damage dan utility yang dipakai tiap pemain.'],
+                        ],
+                    ],
+                    [
+                        'version' => '1.39.9.0',
+                        'title' => 'Update September: Ekonomi Ronde dan Pistol',
+                        'release_date' => '2026-09-12',
+                        'summary' => 'Penyesuaian hadiah ekonomi, nerf Desert Eagle, dan peningkatan sistem peringkat Premier.',
+                        'content' => 'Perubahan fokus pada keseimbangan ekonomi setelah pistol round dan transparansi perhitungan poin peringkat Premier.',
+                        'changes' => [
+                            ['category' => 'nerf', 'title' => 'Desert Eagle', 'description' => 'Recovery akurasi setelah tembakan dikembalikan dari 0,25 detik menjadi 0,3 detik.'],
+                            ['category' => 'buff', 'title' => 'P250', 'description' => 'Damage jarak dekat dinaikkan dari 38 menjadi 40 sehingga lebih kompetitif di pistol round.'],
+                            ['category' => 'fitur_baru', 'title' => 'Peringkat Premier', 'description' => 'Menampilkan rincian poin peringkat per ronde dan riwayat pertandingan terakhir di menu profil.'],
                         ],
                     ],
                 ],

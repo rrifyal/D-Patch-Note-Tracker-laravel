@@ -12,7 +12,7 @@ Terakhir diperbarui: 19 Desember 2026
 | Fase | Isi | Status |
 | --- | --- | --- |
 | **Fase 1** | Scaffold Laravel 13 + Breeze (Blade) tanpa build npm, SQLite, `.env.example`, `config/demo.php` | ✅ Selesai |
-| **Fase 2** | Model Game/PatchNote/GameChange, migrasi, seeder data 3 game / 7 patch note / 25 perubahan + akun demo | ✅ Selesai & terverifikasi |
+| **Fase 2** | Model Game/PatchNote/GameChange, migrasi, seeder data 4 game / 9 patch note / 32 perubahan (termasuk Counter-Strike 2) + akun demo | ✅ Selesai & terverifikasi |
 | **Fase 3** | Layout app (sidebar/topbar) & split login, token warna light/dark, font, JS interaksi (tema, drawer, dialog hapus, baris perubahan) | ✅ Selesai |
 | **Fase 4** | Auth: login, register, logout, semua halaman wajib login | ✅ Selesai & teruji |
 | **Fase 5** | Dashboard: statistik, patch note terbaru, aksi cepat, tabel game, 4 kartu "Fitur akan datang" | ✅ Selesai & teruji |
@@ -30,10 +30,11 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ### Otomatis
 
-- `php artisan test` → **13 tes lulus, 88 assertion**: redirect tamu,
-  halaman terproteksi, kotak akun demo on/off, login/logout, dashboard,
-  CRUD game + validasi, validasi cover lokal `/images/...` vs URL,
-  CRUD patch note dengan diff perubahan, filter & search patch note,
+- `php artisan test` → **14 tes lulus, 100 assertion**: redirect tamu,
+  halaman terproteksi, dataset seeder 4 game / 9 patch note / 32 perubahan
+  beserta keberadaan file cover, kotak akun demo on/off, login/logout,
+  dashboard, CRUD game + validasi, validasi cover lokal `/images/...` vs
+  URL, CRUD patch note dengan diff perubahan, filter & search patch note,
   analytics, update profil.
 
 ### Manual (HTTP terhadap `php artisan serve`)
@@ -54,18 +55,19 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 - Halaman login (split layout), kotak "Akun demo" + tombol "Isi Akun
   Demo" mengisi email & password tanpa login otomatis.
-- Dashboard dengan data asli 3/7/25 dan 4 kartu "Fitur akan datang"
-  tanpa tombol/tautan.
-- Analytics: 4 grafik tampil dengan angka benar (total 25 perubahan;
-  9 buff / 6 nerf / 5 fix / 5 fitur baru; 2/3/2 patch note per game;
-  7/11/7 perubahan per game; aktivitas Jul–Okt 2026) dan warna grafik
-  berubah saat tema diganti (light → dark), tema tersimpan di
-  `localStorage`.
-- Cover game diganti dari foto acak (picsum) ke logo resmi masing-masing
-  game yang disimpan lokal di `public/images/games/` (Mobile Legends PNG,
-  VALORANT SVG, Genshin Impact SVG dari Wikimedia Commons). Ketiga halaman
-  detail menampilkan logo dengan benar di mode terang & gelap (panel putih
-  agar logo hitam tetap terbaca), form edit valid untuk path lokal, tanpa
+- Dashboard dengan data asli 4/9/32 (4 game, 9 patch note, 32 perubahan)
+  dan 4 kartu "Fitur akan datang" tanpa tombol/tautan.
+- Analytics: 4 grafik tampil dengan angka benar (total 32 perubahan;
+  11 buff / 8 nerf / 6 fix / 7 fitur baru; 2/2/3/2 patch note per game,
+  termasuk Counter-Strike 2; aktivitas Jul 2, Agu 1, Sep 3, Okt 3) dan
+  warna grafik berubah saat tema diganti (light → dark), tema tersimpan
+  di `localStorage`.
+- Cover game memakai logo/gambar asli berwarna yang disimpan lokal di
+  `public/images/games/` (Mobile Legends PNG, ikon V merah VALORANT PNG,
+  ikon Paimon Genshin PNG, key art Counter-Strike 2 JPG). Keempat halaman
+  detail menampilkan cover pada panel gelap (logo transparan terbaca di
+  mode terang & gelap); daftar game, pencarian, dan navigasi ke
+  Counter-Strike 2 berjalan; form edit valid untuk path lokal; tanpa
   error konsol.
 - Tanpa error di konsol browser.
 
@@ -79,8 +81,9 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 - Klik berbasis koordinat untuk elemen jauh di bawah halaman sempat
   gagal di tool browser; logika baris perubahan diverifikasi lewat
   `element.click()` di DOM (event listener yang sama).
-- Push ke `https://github.com/rrifyal/D-Patch-Note-Tracker-laravel` belum
-  dilakukan: kredensial git belum tersedia di mesin ini.
+- Versi React (`supabase/seed.sql`) masih memakai URL picsum dan belum
+  memiliki data Counter-Strike 2; perubahan ini baru diterapkan di versi
+  Laravel.
 
 ---
 
@@ -96,5 +99,5 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
 
 ## Langkah Berikutnya
 
-1. Push ke GitHub (butuh kredensial).
+1. Opsional: samakan logo asli + data Counter-Strike 2 di versi React.
 2. Opsional: set `APP_SHOW_DEMO=false` dan hapus `DEMO_*` setelah UAS.

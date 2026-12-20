@@ -116,7 +116,8 @@ Keterangan: ✅ selesai · 🔄 sedang dikerjakan / sebagian · ⬜ belum mulai.
      demo tersembunyi, register akun baru berhasil, semua halaman 200,
      aset lokal (Chart.js, font, 4 cover) 200, `php artisan test` lulus.
   2. `composer run setup` → `.env`, `APP_KEY`, database, seed, dan
-     15 tes lulus tanpa langkah tambahan.
+     15 tes lulus tanpa langkah tambahan (jumlah tes saat itu, sebelum Fase 11;
+     setelah mode baca publik jumlahnya menjadi 20 tes / 256 assertion).
   Setelah `DEMO_EMAIL` / `DEMO_PASSWORD` / `APP_SHOW_DEMO=true` diisi di
   `.env` clone dan `php artisan db:seed --class=DemoUserSeeder`, kotak demo
   tampil dan login demo mengarah ke `/dashboard`.
